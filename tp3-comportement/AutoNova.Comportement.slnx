@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AutoNova.Comportement/AutoNova.Comportement.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AutoNova.Comportement.Tests/AutoNova.Comportement.Tests.csproj" />
+  </Folder>
+</Solution>
