@@ -1,6 +1,6 @@
 # TP 1 · Réponses
 
-Binôme :
+Binôme : Anthony et Nayir
 
 ## Partie A · Factory Method
 
