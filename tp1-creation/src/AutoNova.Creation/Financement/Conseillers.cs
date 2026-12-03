@@ -7,7 +7,6 @@ public record Proposition(string Client, string Financement, int DureeMois, deci
 // Partie A.1 : le créateur
 public abstract class Conseiller
 {
-    // Écrite une seule fois, non virtuelle : seules les sous-classes choisissent le financement
     public Proposition Proposer(string client, decimal montantTtc)
     {
         var financement = CreerFinancement();
@@ -15,7 +14,6 @@ public abstract class Conseiller
             financement.Mensualite(montantTtc), financement.CoutTotal(montantTtc));
     }
 
-    // La méthode de fabrique
     protected abstract IFinancement CreerFinancement();
 }
 

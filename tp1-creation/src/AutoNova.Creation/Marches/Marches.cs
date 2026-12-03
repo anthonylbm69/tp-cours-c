@@ -1,34 +1,30 @@
-using System.Globalization;
 using AutoNova.Creation.Domaine;
 using AutoNova.Creation.Parametres;
 
 namespace AutoNova.Creation.Marches;
 
-// Bonus : Abstract Factory. Un marché crée une famille de produits cohérents.
+// Bonus : Abstract Factory. Un marché fabrique une famille d'objets cohérents.
+public interface IMarche
+{
+    IParametresVente CreerParametres();
+    IFormatPrix CreerFormat();
+}
 
-/// <summary>Produit : le format d'affichage d'un prix.</summary>
 public interface IFormatPrix
 {
     string Formater(decimal prix);
 }
 
-/// <summary>La fabrique abstraite : une méthode de création par produit de la famille.</summary>
-public interface IMarche
-{
-    IParametresVente CreerParametresVente();
-    IFormatPrix CreerFormatPrix();
-}
-
 // Famille France
-public class FormatPrixEuro : IFormatPrix
+public class FormatEuro : IFormatPrix
 {
-    public string Formater(decimal prix) => prix.ToString("0.00", CultureInfo.GetCultureInfo("fr-FR")) + " €";
+    public string Formater(decimal prix) => prix.ToString("0.00").Replace('.', ',') + " €";
 }
 
 public class MarcheFrance : IMarche
 {
-    public IParametresVente CreerParametresVente() => new ParametresVente();
-    public IFormatPrix CreerFormatPrix() => new FormatPrixEuro();
+    public IParametresVente CreerParametres() => new ParametresVente();
+    public IFormatPrix CreerFormat() => new FormatEuro();
 }
 
 // Famille Suisse
@@ -38,23 +34,24 @@ public class ParametresVenteSuisse : IParametresVente
     public decimal TauxCreditSociete => 0.049m;
 }
 
-public class FormatPrixFranc : IFormatPrix
+public class FormatFranc : IFormatPrix
 {
-    public string Formater(decimal prix) => "CHF " + prix.ToString("0.00", CultureInfo.InvariantCulture);
+    public string Formater(decimal prix) => "CHF " + prix.ToString("0.00").Replace(',', '.');
 }
 
 public class MarcheSuisse : IMarche
 {
-    public IParametresVente CreerParametresVente() => new ParametresVenteSuisse();
-    public IFormatPrix CreerFormatPrix() => new FormatPrixFranc();
+    public IParametresVente CreerParametres() => new ParametresVenteSuisse();
+    public IFormatPrix CreerFormat() => new FormatFranc();
 }
 
-// Le client : ne connaît que IMarche, jamais un marché concret
 public class Vitrine(IMarche marche)
 {
-    private readonly IParametresVente _parametres = marche.CreerParametresVente();
-    private readonly IFormatPrix _format = marche.CreerFormatPrix();
-
-    public string PrixAffiche(Modele modele) =>
-        _format.Formater(Math.Round(modele.PrixHt * (1 + _parametres.TauxTva), 2));
+    public string PrixAffiche(Modele modele)
+    {
+        var parametres = marche.CreerParametres();
+        var format = marche.CreerFormat();
+        var prixTtc = Math.Round(modele.PrixHt * (1 + parametres.TauxTva), 2);
+        return format.Formater(prixTtc);
+    }
 }

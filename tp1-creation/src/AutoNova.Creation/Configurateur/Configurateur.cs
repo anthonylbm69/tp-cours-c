@@ -34,17 +34,18 @@ public class ConfigurationBuilder(IParametresVente parametres) : IConfigurateur<
     public Configuration Resultat()
     {
         if (_modele is null)
-            throw new InvalidOperationException("Aucun modèle n'a été choisi.");
+            throw new InvalidOperationException("Aucun modèle choisi");
 
-        var incompatible = _options.FirstOrDefault(o => o.ReserveeA is { } type && type != _modele.Type);
-        if (incompatible is not null)
-            throw new InvalidOperationException(
-                $"L'option « {incompatible.Libelle} » n'est pas disponible pour le modèle {_modele.Nom}.");
+        foreach (var option in _options)
+        {
+            if (option.ReserveeA != null && option.ReserveeA != _modele.Type)
+                throw new InvalidOperationException($"Option {option.Libelle} impossible sur {_modele.Nom}");
+        }
 
         var prixHt = _modele.PrixHt + _options.Sum(o => o.PrixHt);
         var prixTtc = Math.Round(prixHt * (1 + parametres.TauxTva), 2);
 
-        // Copie de la liste : la configuration produite ne dépend plus de l'état du builder
+        // ToList() fait une copie : la configuration produite ne changera plus
         return new Configuration(_modele, _couleur, _options.ToList(), prixHt, prixTtc);
     }
 }
@@ -52,26 +53,18 @@ public class ConfigurationBuilder(IParametresVente parametres) : IConfigurateur<
 // Partie B.3 : un second builder, autre représentation des mêmes étapes
 public class FicheTexteBuilder : IConfigurateur<string>
 {
-    private Modele? _modele;
+    private string _modele = "";
     private string _couleur = "blanc";
-    private readonly List<Option> _options = [];
+    private readonly List<string> _options = [];
 
-    public void PourModele(Modele modele) => _modele = modele;
+    public void PourModele(Modele modele) => _modele = modele.Nom;
     public void EnCouleur(string couleur) => _couleur = couleur;
-
-    public void AvecOption(Option option)
-    {
-        if (!_options.Contains(option))
-            _options.Add(option);
-    }
+    public void AvecOption(Option option) => _options.Add("+ " + option.Libelle);
 
     public string Resultat()
     {
-        if (_modele is null)
-            throw new InvalidOperationException("Aucun modèle n'a été choisi.");
-
-        var lignes = new List<string> { $"{_modele.Nom} · {_couleur}" };
-        lignes.AddRange(_options.Select(o => $"+ {o.Libelle}"));
+        var lignes = new List<string> { $"{_modele} · {_couleur}" };
+        lignes.AddRange(_options);
         return string.Join("\n", lignes);
     }
 }

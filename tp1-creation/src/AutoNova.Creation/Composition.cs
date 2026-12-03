@@ -11,9 +11,9 @@ public static class Composition
     // Partie C.2
     public static IServiceCollection AjouterAutoNova(this IServiceCollection services)
     {
-        services.AddSingleton<IParametresVente, ParametresVente>();   // une seule pour toute l'application
-        services.AddTransient<ConfigurationBuilder>();                 // un builder a un état : un neuf à chaque demande
-        services.AddSingleton<Packs>();                                // le directeur est sans état : partageable
+        services.AddSingleton<IParametresVente, ParametresVente>();
+        services.AddTransient<ConfigurationBuilder>();
+        services.AddSingleton<Packs>();
         services.AddTransient<ConseillerSociete>();
         return services;
     }
